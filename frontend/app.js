@@ -258,9 +258,10 @@ function renderizarTarjetas() {
     .map((pedido) => {
       const pedidoId = pedido._id || pedido.id;
       const esEntregado = Boolean(pedido.entregado);
+      const baseUrl = API_URL.replace(/\/+$/, "");
       const rutaImagen =
         pedido.imagenes && pedido.imagenes.length > 0
-          ? `http://127.0.0.1:8000${pedido.imagenes[0]}`
+          ? `${baseUrl}/${String(pedido.imagenes[0]).replace(/^\/+/, "")}`
           : obtenerImagenPorDefecto(pedido.producto);
 
       return `
