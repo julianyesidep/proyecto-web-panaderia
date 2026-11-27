@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000/pedidos";
+const API_URL = "https://proyecto-web-panaderia.onrender.com/pedidos";
 
 let pedidosCache = [];
 let filtroActual = "todos";
@@ -22,7 +22,9 @@ const btnQuitarImg = document.getElementById("btn-quitar-img");
 
 // Control de estado y visibilidad del formulario
 function setFormularioHabilitado(habilitado) {
-  const controles = pedidoForm.querySelectorAll("input, select, textarea, button");
+  const controles = pedidoForm.querySelectorAll(
+    "input, select, textarea, button",
+  );
   controles.forEach((control) => {
     control.disabled = !habilitado;
   });
