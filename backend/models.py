@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, Optional
+from typing import Annotated, List, Optional
 
 from bson import ObjectId
 from pydantic import BaseModel, ConfigDict, Field
@@ -15,7 +15,7 @@ class _ObjectIdPydanticAnnotation:
                 return str(v)
             if isinstance(v, str) and ObjectId.is_valid(v):
                 return v
-            raise ValueError("Id invalido de MongoDB (ObjectId")
+            raise ValueError("Id invalido de MongoDB (ObjectId)")
 
         return core_schema.json_or_python_schema(
             json_schema=core_schema.str_schema(),
@@ -27,62 +27,65 @@ class _ObjectIdPydanticAnnotation:
 PyObjectId = Annotated[str, _ObjectIdPydanticAnnotation]
 
 
-class CitaEstetica(BaseModel):
+class PedidoTorta(BaseModel):
+    producto: str = Field(
+        ...,
+        min_length=1,
+        max_length=150,
+        description="Ingrese nombre del Producto",
+        examples=["Example: Mantecada"],
+    )
     cliente: str = Field(
         ...,
-        min_length=3,
-        max_length=50,
+        min_length=1,
+        max_length=100,
         description="Ingrese nombre del Cliente",
         examples=["Example: Juan Perez"],
     )
-    servicio_solicitado: str = Field(
-        ...,
-        max_length=500,
-        description="Ingrese servicio solicitado por el cliente.",
-        examples=["Example: Lavado de Cabello"],
+    precio: float = Field(
+        ..., gt=0, description="Precio del Producto", examples=[10000.00]
     )
-    duracion_minutos: int = Field(
-        ...,
-        ge=1,
-        le=99999,
-        description="Titulo descriptivo de la tarea",
-    )
-    confirmada: bool = Field(
+    entregado: bool = Field(
         default=False,
-        description="El cliente confirmo el servicio",
+        description="El pedido no ha sido entregado",
     )
 
 
-class CitaCreate(CitaEstetica):
+class PedidoCreate(PedidoTorta):
     pass
 
 
-class CitaUpdate(BaseModel):
-    cliente: Optional[str] = Field(None, min_length=3, max_length=50)
-    servicio_solicitado: Optional[str] = Field(None, max_length=500)
-    duracion_minutos: Optional[int] = Field(None, ge=1, le=9999)
-    confirmada: Optional[bool] = None
+class PedidoUpdate(BaseModel):
+    producto: Optional[str] = Field(None, min_length=1, max_length=150)
+    cliente: Optional[str] = Field(None, min_length=1, max_length=100)
+    precio: Optional[float] = Field(None, gt=0)
+    entregado: Optional[bool] = None
 
 
-class Cita(CitaEstetica):
+class Pedido(PedidoTorta):
     id: PyObjectId = Field(
         alias="_id", description="Identificador unico ObjectId de MongoDB"
     )
     fecha_creacion: datetime = Field(
         default_factory=datetime.now, description="Fecha de registro"
     )
+    imagenes: List[str] = Field(
+        default_factory=list, description="URLs de las imagenes"
+    )
 
     model_config = ConfigDict(
         populate_by_name=True,
         arbitrary_types_allowed=True,
         json_schema_extra={
-            "example": {
-                "_id": "1234567890abcdef09876543",
-                "cliente": "Juan Rodriguez",
-                "servicio_solicitado": "Servicio de Spa",
-                "duracion_minutos": 30,
-                "confirmada": False,
-                "fecha_creacion": "2026-11-05T18:30:00",
-            }
+            "examples": [
+                {
+                    "_id": "1234567890abcdef09876543",
+                    "producto": "Mantecada",
+                    "cliente": "Pepito Perez",
+                    "precio": 10000.00,
+                    "entregado": False,
+                    "fecha_creacion": "2026-11-05T18:30:00",
+                }
+            ]
         },
     )

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panadería Artesanal "Trigo de Oro" - ADSO 3409609</title>
+    <!-- Tipografías Google Fonts: Artesanal + Moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Barra de Navegación Superior -->
+    <header class="navbar">
+        <div class="navbar-brand">
+            <div class="brand-badge">
+                <i class="fa-solid fa-wheat-awn"></i>
+            </div>
+            <div class="brand-text">
+                <span class="brand-title">Trigo de Oro</span>
+                <span class="brand-subtitle">Panadería & Pastelería Artesanal</span>
+            </div>
+        </div>
+
+        <nav class="navbar-links">
+            <button class="nav-btn active" data-filter="todos">Producción</button>
+            <button class="nav-btn" data-filter="pendientes">Pendientes</button>
+            <button class="nav-btn" data-filter="entregados">Entregados</button>
+            <button class="nav-btn btn-highlight" id="btn-foco-form">
+                <i class="fa-solid fa-plus"></i> Nuevo Pedido
+            </button>
+            <span class="badge-counter" id="contador-pedidos">0 Pedidos</span>
+        </nav>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="main-container">
+        
+        <!-- Panel Izquierdo: Formulario de Registro Asíncrono (POST) -->
+        <aside class="form-panel">
+            <div class="card-form">
+                <div class="form-header">
+                    <span class="form-tag">Comanda de Horno</span>
+                    <h2>Nuevo Pedido</h2>
+                </div>
+                
+                <form id="pedido-form">
+                    <div class="form-group">
+                        <label for="producto">Producto / Torta</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-bread-slice"></i>
+                            <input type="text" id="producto" name="producto" placeholder="Ej. Torta Selva Negra" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cliente">Nombre del Cliente</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-user"></i>
+                            <input type="text" id="cliente" name="cliente" placeholder="Ej. Laura Martínez" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="valor_total">Valor Total ($ COP)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-dollar-sign"></i>
+                            <input type="number" id="valor_total" name="valor_total" placeholder="Ej. 55000" min="0" step="500" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="imagen_archivo">Foto del Producto (Opcional)</label>
+                        <label for="imagen_archivo" class="file-upload-box" id="drop-area">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span id="file-name-text">Seleccionar imagen...</span>
+                            <input type="file" id="imagen_archivo" name="imagen_archivo" accept="image/*" hidden>
+                        </label>
+                        <div id="preview-container" class="preview-container hidden">
+                            <img id="imagen-preview" src="" alt="Vista previa">
+                            <button type="button" id="btn-quitar-img" title="Quitar imagen">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        Enviar a Producción
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Panel Derecho: Cuadrícula de Tarjetas (Cards Grid) -->
+        <section class="cards-section">
+            <div id="cards-grid" class="cards-grid">
+                <!-- Las tarjetas se renderizan dinámicamente desde app.js -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="footer">
+        <p>Panadería Artesanal "Trigo de Oro" • Proyecto Full-Stack ADSO Ficha 3409609</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
