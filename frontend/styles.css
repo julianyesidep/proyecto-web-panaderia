@@ -1,23 +1,20 @@
 :root {
-    /* Paleta Panadería Artesanal */
-    --cocoa-dark: #2c1810;       /* Chocolate oscuro para Navbar */
-    --cocoa-medium: #4a2c20;     /* Café tostado */
-    --wheat-gold: #d97706;       /* Trigo dorado */
-    --wheat-light: #fef3c7;      /* Masa suave */
-    --cream-bg: #faf6f2;         /* Fondo harina/crema cálido */
+    --cocoa-dark: #2c1810;
+    --cocoa-medium: #4a2c20;
+    --wheat-gold: #d97706;
+    --wheat-light: #fef3c7;
+    --cream-bg: #faf6f2;
     --card-surface: #ffffff;
     --border-warm: #eadfd5;
-    
-    /* Textos */
+
     --text-primary: #291d18;
     --text-secondary: #78665d;
-    
-    /* Estados y Acciones */
-    --sage-green: #2e6f40;       /* Verde salvia natural */
+
+    --sage-green: #2e6f40;
     --sage-hover: #235631;
-    --terracotta: #b93829;       /* Terracota horno */
+    --terracotta: #b93829;
     --terracotta-hover: #962b1f;
-    
+
     --shadow-soft: 0 10px 25px -5px rgba(44, 24, 16, 0.07), 0 4px 10px -2px rgba(44, 24, 16, 0.04);
     --shadow-hover: 0 18px 30px -8px rgba(44, 24, 16, 0.14);
 }
@@ -37,6 +34,10 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+}
+
+.oculto {
+    display: none !important;
 }
 
 /* Navbar Artesanal */
@@ -144,20 +145,26 @@ body {
     border: 1px solid #fcd34d;
 }
 
-/* Contenedor Principal (Misma estructura 2 columnas) */
+/* Contenedor Principal */
 .main-container {
     max-width: 1360px;
     width: 100%;
     margin: 2rem auto;
     padding: 0 1.5rem;
-    display: grid;
-    grid-template-columns: 330px 1fr;
-    gap: 2rem;
     flex: 1;
-    align-items: start;
 }
 
-/* Panel Izquierdo: Formulario estilo Comanda */
+.form-panel {
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.cards-section {
+    width: 100%;
+}
+
+/* Formulario estilo Comanda */
 .card-form {
     background: var(--card-surface);
     padding: 1.75rem;
@@ -245,6 +252,12 @@ body {
     box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
 }
 
+.form-group input:disabled {
+    background-color: #f2ece6;
+    color: var(--text-secondary);
+    cursor: not-allowed;
+}
+
 /* Selector de Archivo */
 .file-upload-box {
     display: flex;
@@ -277,7 +290,7 @@ body {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 200px;
+    max-width: 240px;
 }
 
 .preview-container {
@@ -320,6 +333,13 @@ body {
     background: var(--terracotta);
 }
 
+.acciones-formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-top: 0.6rem;
+}
+
 .btn-submit {
     width: 100%;
     background: linear-gradient(135deg, var(--cocoa-medium), var(--cocoa-dark));
@@ -330,7 +350,6 @@ body {
     font-size: 0.98rem;
     font-weight: 700;
     cursor: pointer;
-    margin-top: 0.5rem;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -338,9 +357,34 @@ body {
     box-shadow: 0 4px 12px rgba(44, 24, 16, 0.2);
 }
 
-.btn-submit:hover {
+.btn-submit:hover:not(:disabled) {
     background: linear-gradient(135deg, #d97706, #b45309);
     transform: translateY(-1px);
+}
+
+.btn-cancel {
+    width: 100%;
+    background-color: #fcf7f2;
+    color: var(--cocoa-medium);
+    border: 1.5px solid var(--border-warm);
+    padding: 0.72rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-cancel:hover:not(:disabled) {
+    background-color: var(--wheat-light);
+    border-color: var(--wheat-gold);
+    color: var(--cocoa-dark);
+}
+
+.btn-submit:disabled,
+.btn-cancel:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 /* Cuadrícula de Tarjetas */
@@ -366,7 +410,6 @@ body {
     box-shadow: var(--shadow-hover);
 }
 
-/* Imagen superior de producto en la tarjeta */
 .card-image-header {
     height: 155px;
     position: relative;
@@ -391,7 +434,6 @@ body {
     background: linear-gradient(to top, rgba(44, 24, 16, 0.5) 0%, transparent 60%);
 }
 
-/* Etiqueta flotante de estado sobre la foto */
 .status-badge {
     position: absolute;
     top: 12px;
@@ -419,7 +461,6 @@ body {
     border: 1px solid #22c55e;
 }
 
-/* Cuerpo de la Tarjeta */
 .card-body {
     padding: 1.25rem;
     display: flex;
@@ -473,7 +514,6 @@ body {
     color: #b45309;
 }
 
-/* Botones de acción rápida */
 .card-actions {
     margin-top: auto;
     display: grid;
@@ -537,7 +577,6 @@ body {
     margin-bottom: 0.75rem;
 }
 
-/* Footer */
 .footer {
     text-align: center;
     padding: 1.3rem;
@@ -547,9 +586,12 @@ body {
     background-color: #f6efe9;
 }
 
-/* Responsividad */
 @media (max-width: 860px) {
-    .main-container {
-        grid-template-columns: 1fr;
+    .navbar {
+        padding: 0.9rem 1.2rem;
+    }
+
+    .form-panel {
+        max-width: 100%;
     }
 }

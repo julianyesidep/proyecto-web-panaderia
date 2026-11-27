@@ -2,7 +2,6 @@ const API_URL = "http://127.0.0.1:8000/pedidos";
 
 let pedidosCache = [];
 let filtroActual = "todos";
-let imagenBase64Actual = null;
 
 // Referencias al DOM
 const cardsGrid = document.getElementById("cards-grid");
@@ -10,6 +9,9 @@ const pedidoForm = document.getElementById("pedido-form");
 const contadorPedidos = document.getElementById("contador-pedidos");
 const navButtons = document.querySelectorAll(".nav-btn[data-filter]");
 const btnFocoForm = document.getElementById("btn-foco-form");
+const seccionFormulario = document.getElementById("seccion-formulario");
+const seccionCatalogo = document.getElementById("seccion-catalogo");
+const btnCancelarPedido = document.getElementById("btn-cancelar-pedido");
 
 // Referencias de subida de imagen
 const inputImagen = document.getElementById("imagen_archivo");
@@ -18,8 +20,32 @@ const previewContainer = document.getElementById("preview-container");
 const imagenPreview = document.getElementById("imagen-preview");
 const btnQuitarImg = document.getElementById("btn-quitar-img");
 
+// Control de estado y visibilidad del formulario
+function setFormularioHabilitado(habilitado) {
+  const controles = pedidoForm.querySelectorAll("input, select, textarea, button");
+  controles.forEach((control) => {
+    control.disabled = !habilitado;
+  });
+}
+
+function mostrarFormulario() {
+  setFormularioHabilitado(true);
+  if (seccionCatalogo) seccionCatalogo.classList.add("oculto");
+  if (seccionFormulario) seccionFormulario.classList.remove("oculto");
+  document.getElementById("producto").focus();
+}
+
+function ocultarFormularioYVolver() {
+  pedidoForm.reset();
+  limpiarImagenSeleccionada();
+  setFormularioHabilitado(false);
+  if (seccionFormulario) seccionFormulario.classList.add("oculto");
+  if (seccionCatalogo) seccionCatalogo.classList.remove("oculto");
+}
+
 // Inicializar aplicación
 document.addEventListener("DOMContentLoaded", () => {
+  ocultarFormularioYVolver();
   obtenerPedidos();
   configurarEventos();
 });
@@ -29,6 +55,7 @@ function configurarEventos() {
 
   navButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
+      ocultarFormularioYVolver();
       navButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       filtroActual = btn.getAttribute("data-filter");
@@ -36,14 +63,13 @@ function configurarEventos() {
     });
   });
 
-  btnFocoForm.addEventListener("click", () => {
-    document.getElementById("producto").focus();
-  });
+  btnFocoForm.addEventListener("click", mostrarFormulario);
 
-  // Evento al seleccionar una imagen desde el PC
+  if (btnCancelarPedido) {
+    btnCancelarPedido.addEventListener("click", ocultarFormularioYVolver);
+  }
+
   inputImagen.addEventListener("change", manejarSeleccionImagen);
-
-  // Botón para quitar la imagen seleccionada
   btnQuitarImg.addEventListener("click", limpiarImagenSeleccionada);
 }
 
@@ -57,7 +83,7 @@ function manejarSeleccionImagen(e) {
 }
 
 function limpiarImagenSeleccionada() {
-  if (imagenPreview.src.startsWith("blob:")) {
+  if (imagenPreview.src && imagenPreview.src.startsWith("blob:")) {
     URL.revokeObjectURL(imagenPreview.src);
   }
   inputImagen.value = "";
@@ -66,7 +92,6 @@ function limpiarImagenSeleccionada() {
   previewContainer.classList.add("hidden");
 }
 
-// Imagen automática si el usuario no sube una foto propia
 function obtenerImagenPorDefecto(nombreProducto) {
   const texto = nombreProducto.toLowerCase();
 
@@ -104,7 +129,6 @@ function obtenerImagenPorDefecto(nombreProducto) {
   return "https://images.unsplash.com/photo-1535141192574-5d4897c12636?auto=format&fit=crop&w=600&q=80";
 }
 
-// 1. GET: Obtener pedidos desde FastAPI
 async function obtenerPedidos() {
   try {
     const response = await fetch(API_URL);
@@ -116,15 +140,14 @@ async function obtenerPedidos() {
   } catch (error) {
     console.error("Error en GET:", error);
     cardsGrid.innerHTML = `
-            <div class="empty-state">
-                <i class="fa-solid fa-plug-circle-xmark"></i>
-                <p>No se pudo conectar con el servidor. Verifica que FastAPI esté activo.</p>
-            </div>
-        `;
+      <div class="empty-state">
+        <i class="fa-solid fa-plug-circle-xmark"></i>
+        <p>No se pudo conectar con el servidor. Verifica que FastAPI esté activo.</p>
+      </div>
+    `;
   }
 }
 
-// 2. POST: Registrar nuevo pedido (incluyendo la imagen si fue subida)
 async function crearPedido(e) {
   e.preventDefault();
 
@@ -135,6 +158,7 @@ async function crearPedido(e) {
   formData.append("cliente", document.getElementById("cliente").value.trim());
   formData.append("precio", document.getElementById("valor_total").value);
   formData.append("entregado", "false");
+
   const archivo = inputImagen.files[0];
   if (archivo) {
     formData.append("imagenes", archivo);
@@ -151,8 +175,8 @@ async function crearPedido(e) {
       console.error("Detalle del error:", error.detail);
       throw new Error("Error al registrar el pedido");
     }
-    pedidoForm.reset();
-    limpiarImagenSeleccionada();
+
+    ocultarFormularioYVolver();
     await obtenerPedidos();
   } catch (error) {
     console.error("Error en POST:", error);
@@ -160,7 +184,6 @@ async function crearPedido(e) {
   }
 }
 
-// 3. PUT: Cambiar estado entre Pendiente y Entregado
 async function cambiarEstado(id, estadoActual) {
   try {
     const response = await fetch(`${API_URL}/${id}`, {
@@ -178,7 +201,6 @@ async function cambiarEstado(id, estadoActual) {
   }
 }
 
-// 4. DELETE: Eliminar pedido
 async function eliminarPedido(id) {
   if (!confirm("¿Seguro que deseas eliminar este pedido de la bandeja?"))
     return;
@@ -210,7 +232,6 @@ function formatearMoneda(valor) {
   }).format(valor);
 }
 
-// Renderizar tarjetas en cuadrícula
 function renderizarTarjetas() {
   let pedidosFiltrados = pedidosCache;
 
@@ -222,12 +243,12 @@ function renderizarTarjetas() {
 
   if (pedidosFiltrados.length === 0) {
     cardsGrid.innerHTML = `
-            <div class="empty-state">
-                <i class="fa-solid fa-wheat-awn"></i>
-                <h3>Horno despejado</h3>
-                <p>No hay pedidos registrados en esta vista actualmente.</p>
-            </div>
-        `;
+      <div class="empty-state">
+        <i class="fa-solid fa-wheat-awn"></i>
+        <h3>Horno despejado</h3>
+        <p>No hay pedidos registrados en esta vista actualmente.</p>
+      </div>
+    `;
     return;
   }
 
@@ -241,41 +262,41 @@ function renderizarTarjetas() {
           : obtenerImagenPorDefecto(pedido.producto);
 
       return `
-            <article class="pedido-card">
-                <div class="card-image-header">
-                    <img src="${rutaImagen}" alt="${pedido.producto}" loading="lazy">
-                    <div class="card-image-overlay"></div>
-                    <span class="status-badge ${esEntregado ? "status-entregado" : "status-pendiente"}">
-                        <i class="fa-solid ${esEntregado ? "fa-circle-check" : "fa-clock"}"></i>
-                        ${esEntregado ? "Entregado" : "En Producción"}
-                    </span>
-                </div>
+        <article class="pedido-card">
+          <div class="card-image-header">
+            <img src="${rutaImagen}" alt="${pedido.producto}" loading="lazy">
+            <div class="card-image-overlay"></div>
+            <span class="status-badge ${esEntregado ? "status-entregado" : "status-pendiente"}">
+              <i class="fa-solid ${esEntregado ? "fa-circle-check" : "fa-clock"}"></i>
+              ${esEntregado ? "Entregado" : "En Producción"}
+            </span>
+          </div>
 
-                <div class="card-body">
-                    <h3 class="card-title">${pedido.producto}</h3>
+          <div class="card-body">
+            <h3 class="card-title">${pedido.producto}</h3>
 
-                    <p class="card-client">
-                        <i class="fa-solid fa-user-tag"></i>
-                        <span>Cliente: <strong>${pedido.cliente}</strong></span>
-                    </p>
+            <p class="card-client">
+              <i class="fa-solid fa-user-tag"></i>
+              <span>Cliente: <strong>${pedido.cliente}</strong></span>
+            </p>
 
-                    <div class="card-price-box">
-                        <span class="price-label">Total Pedido</span>
-                        <span class="card-price">${formatearMoneda(pedido.precio)}</span>
-                    </div>
+            <div class="card-price-box">
+              <span class="price-label">Total Pedido</span>
+              <span class="card-price">${formatearMoneda(pedido.precio)}</span>
+            </div>
 
-                    <div class="card-actions">
-                        <button class="btn-action btn-toggle ${esEntregado ? "is-done" : ""}" onclick="cambiarEstado('${pedidoId}', ${esEntregado})">
-                            <i class="fa-solid ${esEntregado ? "fa-rotate-left" : "fa-check"}"></i>
-                            ${esEntregado ? "Reabrir" : "Entregar"}
-                        </button>
-                        <button class="btn-action btn-delete" onclick="eliminarPedido('${pedidoId}')">
-                            <i class="fa-solid fa-trash-can"></i> Eliminar
-                        </button>
-                    </div>
-                </div>
-            </article>
-        `;
+            <div class="card-actions">
+              <button class="btn-action btn-toggle ${esEntregado ? "is-done" : ""}" onclick="cambiarEstado('${pedidoId}', ${esEntregado})">
+                <i class="fa-solid ${esEntregado ? "fa-rotate-left" : "fa-check"}"></i>
+                ${esEntregado ? "Reabrir" : "Entregar"}
+              </button>
+              <button class="btn-action btn-delete" onclick="eliminarPedido('${pedidoId}')">
+                <i class="fa-solid fa-trash-can"></i> Eliminar
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
     })
     .join("");
 }
