@@ -1,14 +1,12 @@
-import uuid
 from datetime import datetime
-from pathlib import Path
 from typing import List
 
 from bson import ObjectId
 from database import coleccion_pedidos_pasteleria, verificar_conexion
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile, status
+from fastapi import FastAPI, Form, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from models import Pedido, PedidoUpdate
+from pydantic import AnyHttpUrl
 
 app = FastAPI(
     title="API PARA GESTION DE PEDIDOS DE UNA PASTELERIA",
@@ -28,12 +26,6 @@ app.add_middleware(
 @app.on_event("startup")
 async def startup_db_client():
     await verificar_conexion()
-
-
-CARPETA_IMAGENES = Path("uploads")
-CARPETA_IMAGENES.mkdir(exist_ok=True)
-
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 
 @app.get("/", tags=["Raíz"])
@@ -68,21 +60,14 @@ async def create_pedido(
     cliente: str = Form(...),
     precio: float = Form(...),
     entregado: bool = Form(False),
-    imagenes: List[UploadFile] = File(None),
+    imagen_url: AnyHttpUrl | None = Form(None),
 ):
-    urls = []
-    for imagen in imagenes or []:
-        contenido = await imagen.read()
-        nombre = f"{uuid.uuid4().hex}.jpg"
-        with open(CARPETA_IMAGENES / nombre, "wb") as archivo:
-            archivo.write(contenido)
-        urls.append(f"/uploads/{nombre}")
     nuevo_pedido = {
         "producto": producto,
         "cliente": cliente,
         "precio": precio,
         "entregado": entregado,
-        "imagenes": urls,
+        "imagen_url": str(imagen_url) if imagen_url else None,
         "fecha_creacion": datetime.now(),
     }
     resultado = await coleccion_pedidos_pasteleria.insert_one(nuevo_pedido)

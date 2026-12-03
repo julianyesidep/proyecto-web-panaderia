@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, List, Optional
+from typing import Annotated, Optional
 
 from bson import ObjectId
 from pydantic import BaseModel, ConfigDict, Field
@@ -69,8 +69,8 @@ class Pedido(PedidoTorta):
     fecha_creacion: datetime = Field(
         default_factory=datetime.now, description="Fecha de registro"
     )
-    imagenes: List[str] = Field(
-        default_factory=list, description="URLs de las imagenes"
+    imagen_url: Optional[str] = Field(
+        None, description="URL de la imagen del producto"
     )
 
     model_config = ConfigDict(
