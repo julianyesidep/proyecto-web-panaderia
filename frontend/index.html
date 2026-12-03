@@ -27,6 +27,7 @@
             <button type="button" class="nav-btn active" data-filter="todos">Producción</button>
             <button type="button" class="nav-btn" data-filter="pendientes">Pendientes</button>
             <button type="button" class="nav-btn" data-filter="entregados">Entregados</button>
+            <a href="#seccion-aliados" class="nav-btn">Servicios Aliados</a>
             <button type="button" class="nav-btn btn-highlight" id="btn-foco-form">
                 <i class="fa-solid fa-plus"></i> Nuevo Pedido
             </button>
@@ -76,6 +77,21 @@
                         </div>
                     </div>
 
+                    <div class="form-group">
+                        <label for="imagen_archivo">O selecciona una imagen del dispositivo</label>
+                        <label for="imagen_archivo" class="file-upload-box" id="drop-area">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span id="file-name-text">Seleccionar imagen...</span>
+                            <input type="file" id="imagen_archivo" name="imagenes" accept="image/*" hidden disabled>
+                        </label>
+                        <div id="preview-container" class="preview-container hidden">
+                            <img id="imagen-preview" src="" alt="Vista previa">
+                            <button type="button" id="btn-quitar-img" title="Quitar imagen" disabled>
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="acciones-formulario">
                         <button type="submit" class="btn-submit" disabled>
                             Enviar a Producción
@@ -90,6 +106,28 @@
 
         <section id="seccion-catalogo" class="cards-section">
             <div id="cards-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- SECCIÓN DE INTEROPERABILIDAD: CONSUMO DE API EXTERNA -->
+        <section id="seccion-aliados" class="seccion-externa">
+            <div class="encabezado-aliados">
+                <div>
+                    <span class="badge-externo">API Externa Conectada</span>
+                    <h2>Servicios Recomendados (Empresa Aliada)</h2>
+                    <p>Información sincronizada en tiempo real desde el servidor público de nuestro aliado comercial.</p>
+                </div>
+                <button id="btn-recargar-aliados" class="btn-secundario" type="button">
+                    Actualizar Aliados
+                </button>
+            </div>
+
+            <!-- Indicador de carga independiente para el servidor externo -->
+            <div id="estado-aliados" class="mensaje-estado">
+                Conectando con el servidor externo del aliado...
+            </div>
+
+            <!-- Cuadrícula donde JavaScript renderizará las tarjetas externas -->
+            <div id="contenedor-aliados" class="grid-tarjetas"></div>
         </section>
 
     </main>

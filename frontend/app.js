@@ -1,5 +1,8 @@
 const API_URL = "https://proyecto-web-panaderia.onrender.com/pedidos";
 
+// 2. URL pública del servidor Backend del Equipo Aliado (Iron Fitness - G5)
+const API_ALIADO_URL = "https://ironfitness-michell-edwin-p0xm.onrender.com/membresias";
+
 let pedidosCache = [];
 let filtroActual = "todos";
 
@@ -12,6 +15,11 @@ const seccionFormulario = document.getElementById("seccion-formulario");
 const seccionCatalogo = document.getElementById("seccion-catalogo");
 const btnCancelarPedido = document.getElementById("btn-cancelar-pedido");
 const inputImagenUrl = document.getElementById("imagen_url");
+const inputImagen = document.getElementById("imagen_archivo");
+const fileNameText = document.getElementById("file-name-text");
+const previewContainer = document.getElementById("preview-container");
+const imagenPreview = document.getElementById("imagen-preview");
+const btnQuitarImg = document.getElementById("btn-quitar-img");
 
 function setFormularioHabilitado(habilitado) {
   const controles = pedidoForm.querySelectorAll(
@@ -31,6 +39,7 @@ function mostrarFormulario() {
 
 function ocultarFormularioYVolver() {
   pedidoForm.reset();
+  limpiarImagenSeleccionada();
   setFormularioHabilitado(false);
   if (seccionFormulario) seccionFormulario.classList.add("oculto");
   if (seccionCatalogo) seccionCatalogo.classList.remove("oculto");
@@ -39,6 +48,7 @@ function ocultarFormularioYVolver() {
 document.addEventListener("DOMContentLoaded", () => {
   ocultarFormularioYVolver();
   obtenerPedidos();
+  cargarServiciosAliados();
   configurarEventos();
 });
 
@@ -60,6 +70,36 @@ function configurarEventos() {
   if (btnCancelarPedido) {
     btnCancelarPedido.addEventListener("click", ocultarFormularioYVolver);
   }
+
+  const btnRecargarAliados = document.getElementById("btn-recargar-aliados");
+  if (btnRecargarAliados) {
+    btnRecargarAliados.addEventListener("click", cargarServiciosAliados);
+  }
+
+  if (inputImagen) inputImagen.addEventListener("change", manejarSeleccionImagen);
+  if (btnQuitarImg) btnQuitarImg.addEventListener("click", limpiarImagenSeleccionada);
+}
+
+function manejarSeleccionImagen(e) {
+  const archivo = e.target.files[0];
+  if (!archivo) return;
+
+  if (imagenPreview.src && imagenPreview.src.startsWith("blob:")) {
+    URL.revokeObjectURL(imagenPreview.src);
+  }
+  fileNameText.textContent = archivo.name;
+  imagenPreview.src = URL.createObjectURL(archivo);
+  previewContainer.classList.remove("hidden");
+}
+
+function limpiarImagenSeleccionada() {
+  if (imagenPreview.src && imagenPreview.src.startsWith("blob:")) {
+    URL.revokeObjectURL(imagenPreview.src);
+  }
+  inputImagen.value = "";
+  imagenPreview.src = "";
+  fileNameText.textContent = "Seleccionar imagen...";
+  previewContainer.classList.add("hidden");
 }
 
 function obtenerImagenPorDefecto(nombreProducto) {
@@ -136,6 +176,11 @@ async function crearPedido(e) {
 
   if (imagenUrl) {
     formData.append("imagen_url", imagenUrl);
+  }
+
+  const archivo = inputImagen && inputImagen.files[0];
+  if (archivo) {
+    formData.append("imagenes", archivo);
   }
 
   try {
@@ -230,8 +275,11 @@ function renderizarTarjetas() {
     .map((pedido) => {
       const pedidoId = pedido._id || pedido.id;
       const esEntregado = Boolean(pedido.entregado);
-      const rutaImagen = pedido.imagen_url
-        ? pedido.imagen_url
+      const imagenGuardada =
+        pedido.imagen_url ||
+        (pedido.imagenes && pedido.imagenes.length > 0 && pedido.imagenes[0]);
+      const rutaImagen = imagenGuardada
+        ? new URL(imagenGuardada, API_URL).toString()
         : obtenerImagenPorDefecto(pedido.producto);
 
       return `
@@ -272,4 +320,64 @@ function renderizarTarjetas() {
       `;
     })
     .join("");
+}
+
+// ======================================================
+// CONSUMO DE API EXTERNA (INTEROPERABILIDAD ENTRE SERVICIOS)
+// ======================================================
+async function cargarServiciosAliados() {
+  const contenedorAliados = document.getElementById("contenedor-aliados");
+  const estadoAliados = document.getElementById("estado-aliados");
+  if (!contenedorAliados || !estadoAliados) return;
+
+  estadoAliados.style.display = "block";
+  estadoAliados.textContent = "Consultando catálogo en vivo del servidor aliado...";
+  contenedorAliados.innerHTML = "";
+
+  try {
+    const respuesta = await fetch(API_ALIADO_URL);
+    if (!respuesta.ok) {
+      throw new Error(`El servidor aliado respondió con estado HTTP ${respuesta.status}`);
+    }
+
+    const datosExternos = await respuesta.json();
+
+    if (!Array.isArray(datosExternos) || datosExternos.length === 0) {
+      estadoAliados.textContent = "El servicio aliado está en línea, pero aún no tiene registros publicados.";
+      return;
+    }
+
+    estadoAliados.style.display = "none";
+    const muestraAliados = datosExternos.slice(0, 4);
+
+    muestraAliados.forEach((item) => {
+      // Llaves esperadas de Iron Fitness (G5): cliente, plan, valor_mensual, imagen_url
+      const titulo = item.plan || item.nombre || item.producto || item.titulo || "Membresía Aliada";
+      const detalle = item.cliente ? `Cliente: ${item.cliente}` : (item.descripcion || "Disponible en red");
+      const valor = item.valor_mensual || item.precio || "";
+      const imagen = item.imagen_url || "https://via.placeholder.com/300x180?text=Servicio+Aliado";
+
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "card tarjeta-aliada";
+      tarjeta.innerHTML = `
+        <span class="etiqueta-origen">Aliado Externo</span>
+        <img src="${imagen}" alt="${titulo}" class="card-img"
+             onerror="this.src='https://via.placeholder.com/300x180?text=Sin+Imagen'">
+        <div class="card-body">
+          <h3>${titulo}</h3>
+          <p>${detalle}</p>
+          ${valor ? `<p class="precio"><strong>Valor mensual:</strong> ${formatearMoneda(valor)}</p>` : ""}
+        </div>
+      `;
+      contenedorAliados.appendChild(tarjeta);
+    });
+  } catch (error) {
+    console.error("Error de interoperabilidad con API aliada:", error);
+    estadoAliados.style.display = "block";
+    estadoAliados.innerHTML = `
+      No fue posible cargar los servicios aliados en este momento
+      (el servidor externo puede estar iniciando).
+      <br><small>Detalle técnico: ${error.message}</small>
+    `;
+  }
 }

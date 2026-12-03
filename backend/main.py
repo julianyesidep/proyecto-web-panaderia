@@ -1,17 +1,31 @@
 from datetime import datetime
+from pathlib import Path
 from typing import List
+from uuid import uuid4
 
 from bson import ObjectId
 from database import coleccion_pedidos_pasteleria, verificar_conexion
-from fastapi import FastAPI, Form, HTTPException, status
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from models import Pedido, PedidoUpdate
+
+UPLOAD_DIR = Path(__file__).parent / "uploads"
+UPLOAD_DIR.mkdir(exist_ok=True)
+IMAGE_TYPES = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/gif": ".gif",
+    "image/webp": ".webp",
+}
+MAX_IMAGE_SIZE = 10 * 1024 * 1024
 
 app = FastAPI(
     title="API PARA GESTION DE PEDIDOS DE UNA PASTELERIA",
     description="API RESTful asincrona con FastAPI y MongoDB (FARM Stack).",
     version="1.0.0",
 )
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 app.add_middleware(
     CORSMiddleware,
@@ -62,8 +76,28 @@ async def create_pedido(
     precio: float = Form(...),
     entregado: bool = Form(False),
     imagen_url: str | None = Form(None),
+    imagenes: UploadFile | None = File(None),
 ):
     url_limpia = imagen_url.strip() if imagen_url and imagen_url.strip() else None
+    if imagenes and imagenes.filename:
+        extension = IMAGE_TYPES.get(imagenes.content_type or "")
+        if not extension:
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail="El archivo debe ser una imagen JPEG, PNG, GIF o WEBP.",
+            )
+
+        contenido = await imagenes.read(MAX_IMAGE_SIZE + 1)
+        if len(contenido) > MAX_IMAGE_SIZE:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail="La imagen no puede superar los 10 MB.",
+            )
+
+        nombre_archivo = f"{uuid4().hex}{extension}"
+        (UPLOAD_DIR / nombre_archivo).write_bytes(contenido)
+        url_limpia = f"/uploads/{nombre_archivo}"
+
     nuevo_pedido = {
         "producto": producto,
         "cliente": cliente,
