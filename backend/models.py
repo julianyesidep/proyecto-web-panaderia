@@ -3,7 +3,6 @@ from typing import Annotated, Optional
 
 from bson import ObjectId
 from pydantic import BaseModel, ConfigDict, Field
-from pydantic.json_schema import JsonSchemaValue
 from pydantic_core import core_schema
 
 

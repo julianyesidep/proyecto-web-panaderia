@@ -6,7 +6,6 @@ from database import coleccion_pedidos_pasteleria, verificar_conexion
 from fastapi import FastAPI, Form, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from models import Pedido, PedidoUpdate
-from pydantic import AnyHttpUrl
 
 app = FastAPI(
     title="API PARA GESTION DE PEDIDOS DE UNA PASTELERIA",
@@ -60,14 +59,15 @@ async def create_pedido(
     cliente: str = Form(...),
     precio: float = Form(...),
     entregado: bool = Form(False),
-    imagen_url: AnyHttpUrl | None = Form(None),
+    imagen_url: str | None = Form(None),
 ):
+    url_limpia = imagen_url.strip() if imagen_url and imagen_url.strip() else None
     nuevo_pedido = {
         "producto": producto,
         "cliente": cliente,
         "precio": precio,
         "entregado": entregado,
-        "imagen_url": str(imagen_url) if imagen_url else None,
+        "imagen_url": url_limpia,
         "fecha_creacion": datetime.now(),
     }
     resultado = await coleccion_pedidos_pasteleria.insert_one(nuevo_pedido)
