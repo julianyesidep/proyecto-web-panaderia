@@ -1,9 +1,9 @@
 const API_URL = "https://proyecto-web-panaderia.onrender.com/pedidos";
-const API_BASE_URL = API_URL.replace(/\/pedidos\/?$/, "").replace(/\/+$/, "");
 
 let pedidosCache = [];
 let filtroActual = "todos";
 
+// Referencias al DOM
 const cardsGrid = document.getElementById("cards-grid");
 const pedidoForm = document.getElementById("pedido-form");
 const contadorPedidos = document.getElementById("contador-pedidos");
@@ -13,12 +13,14 @@ const seccionFormulario = document.getElementById("seccion-formulario");
 const seccionCatalogo = document.getElementById("seccion-catalogo");
 const btnCancelarPedido = document.getElementById("btn-cancelar-pedido");
 
+// Referencias de subida de imagen
 const inputImagen = document.getElementById("imagen_archivo");
 const fileNameText = document.getElementById("file-name-text");
 const previewContainer = document.getElementById("preview-container");
 const imagenPreview = document.getElementById("imagen-preview");
 const btnQuitarImg = document.getElementById("btn-quitar-img");
 
+// Control de estado y visibilidad del formulario
 function setFormularioHabilitado(habilitado) {
   const controles = pedidoForm.querySelectorAll(
     "input, select, textarea, button",
@@ -43,6 +45,7 @@ function ocultarFormularioYVolver() {
   if (seccionCatalogo) seccionCatalogo.classList.remove("oculto");
 }
 
+// Inicializar aplicación
 document.addEventListener("DOMContentLoaded", () => {
   ocultarFormularioYVolver();
   obtenerPedidos();
@@ -255,15 +258,11 @@ function renderizarTarjetas() {
     .map((pedido) => {
       const pedidoId = pedido._id || pedido.id;
       const esEntregado = Boolean(pedido.entregado);
-      const imagenRaw =
+      const baseUrl = API_URL.replace(/\/+$/, "");
+      const rutaImagen =
         pedido.imagenes && pedido.imagenes.length > 0
-          ? String(pedido.imagenes[0]).trim()
-          : "";
-      const rutaImagen = imagenRaw
-        ? /^https?:\/\//i.test(imagenRaw)
-          ? imagenRaw
-          : `${API_BASE_URL}/${imagenRaw.replace(/^\/+/, "")}`
-        : obtenerImagenPorDefecto(pedido.producto);
+          ? `${baseUrl}/${String(pedido.imagenes[0]).replace(/^\/+/, "")}`
+          : obtenerImagenPorDefecto(pedido.producto);
 
       return `
         <article class="pedido-card">
