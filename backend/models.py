@@ -42,7 +42,7 @@ class PedidoTorta(BaseModel):
         examples=["Example: Juan Perez"],
     )
     precio: float = Field(
-        ..., gt=0, description="Precio del Producto", examples=[10000.00]
+        ..., ge=0, description="Precio del Producto", examples=[10000.00]
     )
     entregado: bool = Field(
         default=False,
@@ -57,7 +57,7 @@ class PedidoCreate(PedidoTorta):
 class PedidoUpdate(BaseModel):
     producto: Optional[str] = Field(None, min_length=1, max_length=150)
     cliente: Optional[str] = Field(None, min_length=1, max_length=100)
-    precio: Optional[float] = Field(None, gt=0)
+    precio: Optional[float] = Field(None, ge=0)
     entregado: Optional[bool] = None
 
 
