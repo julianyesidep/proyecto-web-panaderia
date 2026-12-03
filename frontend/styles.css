@@ -315,8 +315,11 @@ body {
 .cards-grid,
 .grid-tarjetas {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 1.5rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .pedido-card {
@@ -504,12 +507,15 @@ body {
 
 /* Estilos para la sección de Interoperabilidad (API Aliada) */
 .seccion-externa {
+    width: 100%;
+    max-width: 100%;
     margin-top: 3rem;
     padding: 2rem;
     background-color: #f8fafc;
     border-top: 3px dashed #0284c7;
     border-radius: 12px;
     box-shadow: var(--shadow-soft);
+    overflow: hidden;
 }
 
 .encabezado-aliados {
@@ -519,17 +525,25 @@ body {
     flex-wrap: wrap;
     gap: 1rem;
     margin-bottom: 1.5rem;
+    min-width: 0;
+}
+
+.encabezado-aliados > div {
+    min-width: 0;
+    flex: 1 1 260px;
 }
 
 .encabezado-aliados h2 {
     font-family: 'Playfair Display', serif;
     color: var(--cocoa-dark);
     margin-bottom: 0.25rem;
+    overflow-wrap: anywhere;
 }
 
 .encabezado-aliados p {
     color: var(--text-secondary);
     font-size: 0.92rem;
+    overflow-wrap: anywhere;
 }
 
 .badge-externo {
@@ -554,6 +568,7 @@ body {
     font-size: 0.88rem;
     font-weight: 700;
     cursor: pointer;
+    max-width: 100%;
     transition: all 0.2s ease;
 }
 
@@ -571,12 +586,21 @@ body {
     box-shadow: var(--shadow-soft);
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .tarjeta-aliada .card-img {
     width: 100%;
+    max-width: 100%;
     height: 155px;
     object-fit: cover;
+    display: block;
+}
+
+.tarjeta-aliada * {
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .etiqueta-origen {
@@ -592,10 +616,13 @@ body {
 }
 
 .mensaje-estado {
+    grid-column: 1 / -1;
+    width: 100%;
     text-align: center;
     padding: 1rem;
     color: #475569;
     font-style: italic;
+    overflow-wrap: anywhere;
 }
 
 .footer {
@@ -614,5 +641,14 @@ body {
 
     .form-panel {
         max-width: 100%;
+    }
+
+    .seccion-externa {
+        padding: 1.25rem;
+    }
+
+    .cards-grid,
+    .grid-tarjetas {
+        grid-template-columns: 1fr;
     }
 }
