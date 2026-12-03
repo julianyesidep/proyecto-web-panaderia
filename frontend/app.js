@@ -1,4 +1,4 @@
-const API_URL = "https://proyecto-web-panaderia.onrender.com";
+const API_URL = "https://proyecto-web-panaderia.onrender.com/pedidos";
 
 let pedidosCache = [];
 let filtroActual = "todos";
