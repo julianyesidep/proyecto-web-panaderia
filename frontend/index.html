@@ -69,17 +69,10 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="imagen_archivo">Foto del Producto (Opcional)</label>
-                        <label for="imagen_archivo" class="file-upload-box" id="drop-area">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span id="file-name-text">Seleccionar imagen...</span>
-                            <input type="file" id="imagen_archivo" name="imagen_archivo" accept="image/*" hidden disabled>
-                        </label>
-                        <div id="preview-container" class="preview-container hidden">
-                            <img id="imagen-preview" src="" alt="Vista previa">
-                            <button type="button" id="btn-quitar-img" title="Quitar imagen" disabled>
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
+                        <label for="imagen_url">URL de la Imagen (Opcional)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-link"></i>
+                            <input type="url" id="imagen_url" name="imagen_url" placeholder="https://ejemplo.com/imagen.jpg" disabled>
                         </div>
                     </div>
 

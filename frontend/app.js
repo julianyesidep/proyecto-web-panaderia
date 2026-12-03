@@ -1,9 +1,8 @@
-const API_URL = "https://proyecto-web-panaderia.onrender.com/pedidos";
+const API_URL = "https://proyecto-web-panaderia.onrender.com";
 
 let pedidosCache = [];
 let filtroActual = "todos";
 
-// Referencias al DOM
 const cardsGrid = document.getElementById("cards-grid");
 const pedidoForm = document.getElementById("pedido-form");
 const contadorPedidos = document.getElementById("contador-pedidos");
@@ -12,15 +11,8 @@ const btnFocoForm = document.getElementById("btn-foco-form");
 const seccionFormulario = document.getElementById("seccion-formulario");
 const seccionCatalogo = document.getElementById("seccion-catalogo");
 const btnCancelarPedido = document.getElementById("btn-cancelar-pedido");
+const inputImagenUrl = document.getElementById("imagen_url");
 
-// Referencias de subida de imagen
-const inputImagen = document.getElementById("imagen_archivo");
-const fileNameText = document.getElementById("file-name-text");
-const previewContainer = document.getElementById("preview-container");
-const imagenPreview = document.getElementById("imagen-preview");
-const btnQuitarImg = document.getElementById("btn-quitar-img");
-
-// Control de estado y visibilidad del formulario
 function setFormularioHabilitado(habilitado) {
   const controles = pedidoForm.querySelectorAll(
     "input, select, textarea, button",
@@ -39,13 +31,11 @@ function mostrarFormulario() {
 
 function ocultarFormularioYVolver() {
   pedidoForm.reset();
-  limpiarImagenSeleccionada();
   setFormularioHabilitado(false);
   if (seccionFormulario) seccionFormulario.classList.add("oculto");
   if (seccionCatalogo) seccionCatalogo.classList.remove("oculto");
 }
 
-// Inicializar aplicación
 document.addEventListener("DOMContentLoaded", () => {
   ocultarFormularioYVolver();
   obtenerPedidos();
@@ -70,28 +60,6 @@ function configurarEventos() {
   if (btnCancelarPedido) {
     btnCancelarPedido.addEventListener("click", ocultarFormularioYVolver);
   }
-
-  inputImagen.addEventListener("change", manejarSeleccionImagen);
-  btnQuitarImg.addEventListener("click", limpiarImagenSeleccionada);
-}
-
-function manejarSeleccionImagen(e) {
-  const archivo = e.target.files[0];
-  if (!archivo) return;
-
-  fileNameText.textContent = archivo.name;
-  imagenPreview.src = URL.createObjectURL(archivo);
-  previewContainer.classList.remove("hidden");
-}
-
-function limpiarImagenSeleccionada() {
-  if (imagenPreview.src && imagenPreview.src.startsWith("blob:")) {
-    URL.revokeObjectURL(imagenPreview.src);
-  }
-  inputImagen.value = "";
-  imagenPreview.src = "";
-  fileNameText.textContent = "Seleccionar imagen...";
-  previewContainer.classList.add("hidden");
 }
 
 function obtenerImagenPorDefecto(nombreProducto) {
@@ -154,6 +122,11 @@ async function crearPedido(e) {
   e.preventDefault();
 
   const nombreProducto = document.getElementById("producto").value.trim();
+  let imagenUrl = inputImagenUrl.value.trim();
+
+  if (imagenUrl && !/^https?:\/\//i.test(imagenUrl)) {
+    imagenUrl = `https://${imagenUrl}`;
+  }
 
   const formData = new FormData();
   formData.append("producto", nombreProducto);
@@ -161,9 +134,8 @@ async function crearPedido(e) {
   formData.append("precio", document.getElementById("valor_total").value);
   formData.append("entregado", "false");
 
-  const archivo = inputImagen.files[0];
-  if (archivo) {
-    formData.append("imagenes", archivo);
+  if (imagenUrl) {
+    formData.append("imagen_url", imagenUrl);
   }
 
   try {
@@ -258,11 +230,9 @@ function renderizarTarjetas() {
     .map((pedido) => {
       const pedidoId = pedido._id || pedido.id;
       const esEntregado = Boolean(pedido.entregado);
-      const baseUrl = API_URL.replace(/\/+$/, "");
-      const rutaImagen =
-        pedido.imagenes && pedido.imagenes.length > 0
-          ? `${baseUrl}/${String(pedido.imagenes[0]).replace(/^\/+/, "")}`
-          : obtenerImagenPorDefecto(pedido.producto);
+      const rutaImagen = pedido.imagen_url
+        ? pedido.imagen_url
+        : obtenerImagenPorDefecto(pedido.producto);
 
       return `
         <article class="pedido-card">
