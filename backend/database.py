@@ -8,7 +8,11 @@ client = AsyncIOMotorClient(MONGODB_URL)
 
 database = client[DATABASE_NAME]
 
-coleccion_pedidos_pasteleria = database["pedidos_pasteleria"]
+# Conexion para el catalogo maestro
+coleccion_catalogo = database["catalogo"]
+
+# Conexion para la coleccion de operaciones
+coleccion_operaciones = database["operaciones"]
 
 
 async def verificar_conexion():

@@ -1,8 +1,11 @@
 from datetime import datetime
+from multiprocessing.sharedctypes import Value
 from typing import Annotated, Optional
 
 from bson import ObjectId
-from pydantic import BaseModel, ConfigDict, Field
+
+# se importa httpurl y field_validator para exigir imagenes con https
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 from pydantic_core import core_schema
 
 
@@ -48,6 +51,22 @@ class PedidoTorta(BaseModel):
         default=False,
         description="El pedido no ha sido entregado",
     )
+    # Se crea un nuevo campo para exigir la imagen del producto
+    imagen_url: str = Field(
+        ...,
+        min_length=10,
+        description="Url de la imagen del Producto",
+        examples=["https://ejemplo.com/mantecada.jpg"],
+    )
+
+    # Se crea la siguiente funcion para validar si la imagen tiene le formato Https
+    @field_validator("imagen_url")
+    @classmethod
+    def validar_imagen_https(cls, valor: str) -> str:
+        url = valor.strip()
+        if not url.startswith("https://") or url.startswith("data:image"):
+            raise ValueError("La URL de la imagen no es valida")
+        return url
 
 
 class PedidoCreate(PedidoTorta):
@@ -59,6 +78,17 @@ class PedidoUpdate(BaseModel):
     cliente: Optional[str] = Field(None, min_length=1, max_length=100)
     precio: Optional[float] = Field(None, ge=0)
     entregado: Optional[bool] = None
+    imagen_url: Optional[str] = Field(None, min_length=10)
+
+    @field_validator("imagen_url")
+    @classmethod
+    def validar_imagen_https(cls, valor: str) -> str:
+        if valor is None:
+            return None
+        url = valor.strip()
+        if not url.startswith("https://") or url.startswith("data:image"):
+            raise ValueError("La URL de la imagen no es valida")
+        return url
 
 
 class Pedido(PedidoTorta):
@@ -68,9 +98,7 @@ class Pedido(PedidoTorta):
     fecha_creacion: datetime = Field(
         default_factory=datetime.now, description="Fecha de registro"
     )
-    imagen_url: Optional[str] = Field(
-        None, description="URL de la imagen del producto"
-    )
+    imagen_url: str = Field(..., description="URL de la imagen del producto")
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -87,4 +115,45 @@ class Pedido(PedidoTorta):
                 }
             ]
         },
+    )
+
+
+# Creacion de modelo para la segunda coleccion
+class OperacionBase(BaseModel):
+    pedido_id: PyObjectId = Field(
+        ...,
+        description="ID del Pedido",
+    )
+    direccion: str = Field(
+        ...,
+        min_length=1,
+        max_length=150,
+        description="Direccion de entrega del Pedido",
+        examples=["Calle 30 #4-60 Barrio Las Flores"],
+    )
+    repartidor: str = Field(
+        ...,
+        min_length=1,
+        max_length=75,
+        description="Nombre del Repartidor",
+        examples=["Juan Perez"],
+    )
+
+
+class OperacionCreate(OperacionBase):
+    pass
+
+
+class Operacion(OperacionBase):
+    id: PyObjectId = Field(
+        alias="_id",
+        description="Identificador unico ObjectId del movimiento en MongoDB",
+    )
+    fecha_creacion: datetime = Field(
+        default_factory=datetime.now, description="Fecha de registro"
+    )
+
+    model_config = ConfigDict(
+        populate_by_name=True,
+        arbitrary_types_allowed=True,
     )
