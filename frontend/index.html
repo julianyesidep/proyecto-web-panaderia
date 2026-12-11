@@ -24,24 +24,72 @@
         </div>
 
         <nav class="navbar-links">
-            <button type="button" class="nav-btn active" data-filter="todos">Producción</button>
-            <button type="button" class="nav-btn" data-filter="pendientes">Pendientes</button>
-            <button type="button" class="nav-btn" data-filter="entregados">Entregados</button>
+            <button type="button" class="nav-btn active" data-filter="todos">Todos</button>
+            <button type="button" class="nav-btn" data-filter="pendientes">Activos / Disponibles</button>
+            <button type="button" class="nav-btn" data-filter="entregados">Inactivos / Agotados</button>
             <a href="#seccion-aliados" class="nav-btn">Servicios Aliados</a>
-            <button type="button" class="nav-btn btn-highlight" id="btn-foco-form">
-                <i class="fa-solid fa-plus"></i> Nuevo Pedido
+            <button type="button" class="nav-btn btn-highlight" id="btn-modo-admin">
+                <i class="fa-solid fa-lock"></i> Modo Gestión / Admin
+            </button>
+            <button type="button" class="nav-btn btn-danger-nav oculto" id="btn-cerrar-admin">
+                <i class="fa-solid fa-lock-open"></i> Cerrar Modo Gestión
             </button>
             <span class="badge-counter" id="contador-pedidos">0 Pedidos</span>
         </nav>
     </header>
 
     <main class="main-container">
-        
-        <aside id="seccion-formulario" class="form-panel oculto">
+
+        <!-- PANEL DE INDICADORES (SOLO MODO GESTIÓN) -->
+        <section id="panel-estadisticas" class="dashboard-section oculto">
+            <div class="dashboard-header">
+                <div>
+                    <span class="form-tag">Métricas en Tiempo Real</span>
+                    <h2>Panel de Indicadores - Trigo de Oro</h2>
+                </div>
+                <button type="button" id="btn-refrescar-stats" class="btn-secundario-warm">
+                    <i class="fa-solid fa-rotate"></i> Actualizar Métricas
+                </button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon icon-total"><i class="fa-solid fa-layer-group"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Catálogo</span>
+                        <strong class="stat-value" id="stat-total-catalogo">0</strong>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-activos"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Activos / Disponibles</span>
+                        <strong class="stat-value" id="stat-activos">0</strong>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-inactivos"><i class="fa-solid fa-circle-xmark"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Inactivos / Agotados</span>
+                        <strong class="stat-value" id="stat-inactivos">0</strong>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-ops"><i class="fa-solid fa-motorcycle"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Entregas Domicilio</span>
+                        <strong class="stat-value" id="stat-operaciones">0</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ZONA DE FORMULARIOS ADMINISTRATIVOS (SOLO MODO GESTIÓN) -->
+        <section id="zona-admin-formularios" class="admin-forms-grid oculto">
+            <!-- Formulario Colección 1: pedidos_pasteleria -->
             <div class="card-form">
                 <div class="form-header">
-                    <span class="form-tag">Comanda de Horno</span>
-                    <h2>Nuevo Pedido</h2>
+                    <span class="form-tag">Colección 1 • Catálogo Maestro</span>
+                    <h2>Registrar Producto / Pedido</h2>
                 </div>
                 
                 <form id="pedido-form">
@@ -49,15 +97,15 @@
                         <label for="producto">Producto / Torta</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-bread-slice"></i>
-                            <input type="text" id="producto" name="producto" placeholder="Ej. Torta Selva Negra" required disabled>
+                            <input type="text" id="producto" name="producto" minlength="2" placeholder="Ej. Torta Selva Negra" required disabled>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="cliente">Nombre del Cliente</label>
+                        <label for="cliente">Nombre del Cliente / Referencia</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-user"></i>
-                            <input type="text" id="cliente" name="cliente" placeholder="Ej. Laura Martínez" required disabled>
+                            <input type="text" id="cliente" name="cliente" minlength="2" placeholder="Ej. Laura Martínez" required disabled>
                         </div>
                     </div>
 
@@ -65,75 +113,198 @@
                         <label for="valor_total">Valor Total ($ COP)</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-dollar-sign"></i>
-                            <input type="number" id="valor_total" name="valor_total" placeholder="Ej. 55000" min="0" step="500" required disabled>
+                            <input type="number" id="valor_total" name="valor_total" min="1" step="500" placeholder="Ej. 55000" required disabled>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="imagen_url">URL de la Imagen (Opcional)</label>
+                        <label for="imagen_url">URL Pública de Imagen (https://...)</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-link"></i>
-                            <input type="url" id="imagen_url" name="imagen_url" placeholder="https://ejemplo.com/imagen.jpg" disabled>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="imagen_archivo">O selecciona una imagen del dispositivo</label>
-                        <label for="imagen_archivo" class="file-upload-box" id="drop-area">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span id="file-name-text">Seleccionar imagen...</span>
-                            <input type="file" id="imagen_archivo" name="imagenes" accept="image/*" hidden disabled>
-                        </label>
-                        <div id="preview-container" class="preview-container hidden">
-                            <img id="imagen-preview" src="" alt="Vista previa">
-                            <button type="button" id="btn-quitar-img" title="Quitar imagen" disabled>
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
+                            <input type="url" id="imagen_url" name="imagen_url" placeholder="https://images.unsplash.com/..." required disabled>
                         </div>
                     </div>
 
                     <div class="acciones-formulario">
                         <button type="submit" class="btn-submit" disabled>
-                            Enviar a Producción
-                        </button>
-                        <button type="button" id="btn-cancelar-pedido" class="btn-cancel" disabled>
-                            Cancelar / Volver al Catálogo
+                            <i class="fa-solid fa-plus"></i> Guardar en Catálogo
                         </button>
                     </div>
                 </form>
             </div>
-        </aside>
 
+            <!-- Formulario Colección 2: entregas_domicilio -->
+            <div class="card-form">
+                <div class="form-header">
+                    <span class="form-tag">Colección 2 • Operaciones</span>
+                    <h2>Registrar Entrega a Domicilio</h2>
+                </div>
+
+                <form id="entrega-form">
+                    <div class="form-group">
+                        <label for="entrega-pedido-id">Pedido de Pastelería Vinculado</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-cake-candles"></i>
+                            <select id="entrega-pedido-id" name="pedido_id" required disabled>
+                                <option value="">Selecciona un pedido del catálogo...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="entrega-direccion">Dirección de Entrega</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <input type="text" id="entrega-direccion" name="direccion" minlength="2" placeholder="Ej. Calle 10 # 4-25, Mosquera" required disabled>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="entrega-repartidor">Nombre del Repartidor</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-helmet-safety"></i>
+                            <input type="text" id="entrega-repartidor" name="repartidor" minlength="2" placeholder="Ej. Julián Espitia" required disabled>
+                        </div>
+                    </div>
+
+                    <div class="acciones-formulario">
+                        <button type="submit" class="btn-submit" disabled>
+                            <i class="fa-solid fa-truck-fast"></i> Registrar Domicilio
+                        </button>
+                    </div>
+                </form>
+
+                <div class="entregas-recientes-box">
+                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Últimas Entregas Registradas</h3>
+                    <ul id="lista-entregas" class="lista-entregas">
+                        <li class="entrega-vacia">Cargando entregas...</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATÁLOGO MAESTRO (COLECCIÓN 1) -->
         <section id="seccion-catalogo" class="cards-section">
+            <div class="section-heading">
+                <span class="form-tag">Horno Artesanal</span>
+                <h2>Catálogo de Pastelería & Pedidos</h2>
+            </div>
             <div id="cards-grid" class="cards-grid"></div>
         </section>
 
-        <!-- SECCIÓN DE INTEROPERABILIDAD: CONSUMO DE API EXTERNA -->
+        <!-- SECCIÓN DE INTEROPERABILIDAD: CONSUMO DE API EXTERNA (GRUPO 5) -->
         <section id="seccion-aliados" class="seccion-externa">
             <div class="encabezado-aliados">
                 <div>
-                    <span class="badge-externo">API Externa Conectada</span>
-                    <h2>Servicios Recomendados (Empresa Aliada)</h2>
-                    <p>Información sincronizada en tiempo real desde el servidor público de nuestro aliado comercial.</p>
+                    <span class="badge-externo">API Externa Conectada • Grupo 5</span>
+                    <h2>Servicios Aliados (Gimnasio "Iron Fitness")</h2>
+                    <p>Información sincronizada en tiempo real desde el servidor en Render de nuestro aliado comercial.</p>
                 </div>
                 <button id="btn-recargar-aliados" class="btn-secundario" type="button">
-                    Actualizar Aliados
+                    <i class="fa-solid fa-arrows-rotate"></i> Actualizar Aliados
                 </button>
             </div>
 
-            <!-- Indicador de carga independiente para el servidor externo -->
             <div id="estado-aliados" class="mensaje-estado">
                 Conectando con el servidor externo del aliado...
             </div>
 
-            <!-- Cuadrícula donde JavaScript renderizará las tarjetas externas -->
             <div id="contenedor-aliados" class="grid-tarjetas"></div>
         </section>
 
     </main>
 
+    <!-- MODAL DE ACCESO ADMINISTRATIVO -->
+    <div id="modal-auth" class="modal-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="modal-auth-title">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <span class="form-tag">Acceso Restringido</span>
+                    <h3 id="modal-auth-title">Ingresar a Modo Gestión</h3>
+                </div>
+                <button type="button" class="btn-close-modal" id="btn-cerrar-modal-auth" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="auth-form">
+                <div class="form-group">
+                    <label for="admin-password">Clave Administrativa</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-key"></i>
+                        <input type="password" id="admin-password" placeholder="Ingresa la clave (ej. admin2026)" required>
+                    </div>
+                    <small id="auth-error-msg" class="error-text oculto">Clave incorrecta. Intenta nuevamente.</small>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="btn-cancelar-auth">Cancelar</button>
+                    <button type="submit" class="btn-submit">Desbloquear Panel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE EDICIÓN (PUT) -->
+    <div id="modal-editar" class="modal-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="modal-edit-title">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <span class="form-tag">Actualizar Registro (PUT)</span>
+                    <h3 id="modal-edit-title">Editar Pedido de Pastelería</h3>
+                </div>
+                <button type="button" class="btn-close-modal" id="btn-cerrar-modal-edit" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-producto">Producto / Torta</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-bread-slice"></i>
+                        <input type="text" id="edit-producto" minlength="2" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-cliente">Cliente / Referencia</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="edit-cliente" minlength="2" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-precio">Valor Total ($ COP)</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-dollar-sign"></i>
+                        <input type="number" id="edit-precio" min="1" step="500" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-imagen-url">URL Pública de Imagen</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-link"></i>
+                        <input type="url" id="edit-imagen-url" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-estado">Estado en Catálogo</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-tag"></i>
+                        <select id="edit-estado">
+                            <option value="false">Activo / Disponible</option>
+                            <option value="true">Inactivo / Agotado</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="btn-cancelar-edit">Cancelar</button>
+                    <button type="submit" class="btn-submit">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <footer class="footer">
-        <p>Panadería Artesanal "Trigo de Oro" • Proyecto Full-Stack ADSO Ficha 3409609</p>
+        <p>Panadería Artesanal "Trigo de Oro" • Grupo 14 (Angel & Julián Espitia) • ADSO Ficha 3409609</p>
     </footer>
 
     <script src="app.js"></script>
