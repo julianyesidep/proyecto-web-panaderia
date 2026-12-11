@@ -1,7 +1,6 @@
 const BASE_BACKEND_URL = "https://proyecto-web-panaderia.onrender.com";
-const ENDPOINT_CATALOGO_PRINCIPAL = `${BASE_BACKEND_URL}/pedidos_pasteleria`;
-const ENDPOINT_CATALOGO_RESPALDO = `${BASE_BACKEND_URL}/pedidos`;
-const ENDPOINT_ENTREGAS = `${BASE_BACKEND_URL}/entregas_domicilio`;
+const ENDPOINT_CATALOGO = `${BASE_BACKEND_URL}/pedidos`;
+const ENDPOINT_OPERACIONES = `${BASE_BACKEND_URL}/operaciones`;
 const ENDPOINT_ESTADISTICAS = `${BASE_BACKEND_URL}/estadisticas`;
 
 // API Externa del Equipo Aliado: Gimnasio "Iron Fitness" (Grupo 5)
@@ -10,7 +9,6 @@ const API_ALIADO_URL = "https://ironfitness-michell-edwin-p0xm.onrender.com/memb
 // Clave de acceso administrativo (Modo Gestión)
 const CLAVE_ADMIN = "admin2026";
 
-let endpointCatalogoActivo = ENDPOINT_CATALOGO_PRINCIPAL;
 let pedidosCache = [];
 let entregasCache = [];
 let filtroActual = "todos";
@@ -163,20 +161,11 @@ function obtenerImagenPorDefecto(nombreProducto) {
 }
 
 // ======================================================
-// COLECCIÓN 1: pedidos_pasteleria (CRUD COMPLETO)
+// COLECCIÓN 1: pedidos (CRUD COMPLETO)
 // ======================================================
 async function obtenerPedidos() {
   try {
-    let response = await fetch(ENDPOINT_CATALOGO_PRINCIPAL);
-    if (response.status === 404) {
-      response = await fetch(ENDPOINT_CATALOGO_RESPALDO);
-      if (response.ok) {
-        endpointCatalogoActivo = ENDPOINT_CATALOGO_RESPALDO;
-      }
-    } else if (response.ok) {
-      endpointCatalogoActivo = ENDPOINT_CATALOGO_PRINCIPAL;
-    }
-
+    const response = await fetch(ENDPOINT_CATALOGO);
     if (!response.ok) throw new Error("Error al obtener el catálogo de pastelería");
 
     pedidosCache = await response.json();
@@ -208,19 +197,17 @@ async function crearPedido(e) {
     imagenUrl = `https://${imagenUrl}`;
   }
 
-  const payload = {
-    producto,
-    cliente,
-    precio,
-    entregado: false,
-    imagen_url: imagenUrl || obtenerImagenPorDefecto(producto)
-  };
+  const payload = new FormData();
+  payload.append("producto", producto);
+  payload.append("cliente", cliente);
+  payload.append("precio", String(precio));
+  payload.append("entregado", "false");
+  payload.append("imagen_url", imagenUrl || obtenerImagenPorDefecto(producto));
 
   try {
-    const response = await fetch(endpointCatalogoActivo, {
+    const response = await fetch(ENDPOINT_CATALOGO, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: payload
     });
 
     if (!response.ok) {
@@ -265,7 +252,7 @@ async function guardarEdicionPedido(e) {
   };
 
   try {
-    const response = await fetch(`${endpointCatalogoActivo}/${id}`, {
+    const response = await fetch(`${ENDPOINT_CATALOGO}/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
@@ -285,7 +272,7 @@ async function cambiarEstado(id, estadoActual) {
   if (!modoAdminActivo) return;
 
   try {
-    const response = await fetch(`${endpointCatalogoActivo}/${id}`, {
+    const response = await fetch(`${ENDPOINT_CATALOGO}/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ entregado: !estadoActual })
@@ -305,7 +292,7 @@ async function eliminarPedido(id) {
   if (!confirm("¿Seguro que deseas eliminar este registro del catálogo?")) return;
 
   try {
-    const response = await fetch(`${endpointCatalogoActivo}/${id}`, {
+    const response = await fetch(`${ENDPOINT_CATALOGO}/${id}`, {
       method: "DELETE"
     });
 
@@ -319,7 +306,7 @@ async function eliminarPedido(id) {
 }
 
 // ======================================================
-// COLECCIÓN 2: entregas_domicilio (OPERACIONES)
+// COLECCIÓN 2: operaciones (ENTREGAS)
 // ======================================================
 function actualizarSelectPedidos() {
   if (!selectPedidoEntrega) return;
@@ -336,13 +323,13 @@ function actualizarSelectPedidos() {
 
 async function obtenerEntregas() {
   try {
-    const response = await fetch(ENDPOINT_ENTREGAS);
-    if (!response.ok) return;
+    const response = await fetch(ENDPOINT_OPERACIONES);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
     entregasCache = await response.json();
     renderizarListaEntregas();
   } catch (error) {
-    console.error("Error en GET entregas_domicilio:", error);
+    console.error("Error en GET operaciones:", error);
   }
 }
 
@@ -387,7 +374,7 @@ async function crearEntregaDomicilio(e) {
   }
 
   try {
-    const response = await fetch(ENDPOINT_ENTREGAS, {
+    const response = await fetch(ENDPOINT_OPERACIONES, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
@@ -402,7 +389,7 @@ async function crearEntregaDomicilio(e) {
     await obtenerEntregas();
     await obtenerEstadisticas();
   } catch (error) {
-    console.error("Error en POST entregas_domicilio:", error);
+    console.error("Error en POST operaciones:", error);
     alert(`No se pudo registrar la entrega: ${error.message}`);
   }
 }
@@ -413,14 +400,14 @@ async function crearEntregaDomicilio(e) {
 async function obtenerEstadisticas() {
   try {
     const response = await fetch(ENDPOINT_ESTADISTICAS);
-    if (response.ok) {
-      const stats = await response.json();
-      document.getElementById("stat-total-catalogo").textContent = stats.total_catalogo ?? pedidosCache.length;
-      document.getElementById("stat-activos").textContent = stats.activos_disponibles ?? pedidosCache.filter((p) => !p.entregado).length;
-      document.getElementById("stat-inactivos").textContent = stats.inactivos_agotados ?? pedidosCache.filter((p) => p.entregado).length;
-      document.getElementById("stat-operaciones").textContent = stats.total_operaciones ?? entregasCache.length;
-      return;
-    }
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const stats = await response.json();
+    document.getElementById("stat-total-catalogo").textContent = stats.total_pedidos ?? pedidosCache.length;
+    document.getElementById("stat-activos").textContent = stats.pedidos_pendientes ?? pedidosCache.filter((p) => !p.entregado).length;
+    document.getElementById("stat-inactivos").textContent = stats.pedidos_entregados ?? pedidosCache.filter((p) => p.entregado).length;
+    document.getElementById("stat-operaciones").textContent = stats.total_operaciones ?? entregasCache.length;
+    return;
   } catch (error) {
     console.warn("Usando cálculo local de estadísticas:", error);
   }
